@@ -21,6 +21,7 @@ class AuthenticationTest extends TestCase
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
         $user = User::factory()->create();
+        $this->get('/dashboard')->assertRedirect(route('login'));
 
         $response = $this->post('/login', [
             'email' => $user->email,
@@ -29,6 +30,7 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(RouteServiceProvider::HOME);
+        $this->get('/dashboard')->assertOk();
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
@@ -38,7 +40,7 @@ class AuthenticationTest extends TestCase
         $this->post('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
-        ]);
+        ])->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }

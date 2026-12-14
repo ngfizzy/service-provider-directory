@@ -12,6 +12,8 @@ class ProfileTest extends TestCase
 
     public function test_profile_page_is_displayed(): void
     {
+        $this->get('/profile')->assertRedirect(route('login'));
+
         $user = User::factory()->create();
 
         $response = $this
